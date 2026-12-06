@@ -1,4 +1,5 @@
 from email_validator import EmailNotValidError, validate_email 
+from store_data import add_contact
 # Taking user input for contact details
 
 # varibales I need
@@ -8,7 +9,9 @@ from email_validator import EmailNotValidError, validate_email
 # city
 
 def email_validator(email) -> str:
-    return validate_email(email, check_deliverability=False)
+    result = validate_email(email.strip(), check_deliverability=False)
+    return result.normalized
+
 
 def get_contact_details():
     full_name = input("Enter full name: ")
@@ -16,15 +19,27 @@ def get_contact_details():
     email_address = input("Enter email address: ")
     city = input("Enter city: ")
 
-    if email_validator(email_address) and phone_number.isdigit():
-        return {
-            "FullName": full_name,
-            "PhoneNumber": str(phone_number),
-            "EmailAddress": email_address,
-            "City": city
-        }
-    else :
-        return "Please enter valid email or phone number"
+    if not phone_number.isdigit():
+        print("Phone number is not valid")
+        return None
+
+    try:
+        normalized_email = email_validator(email_address)
+    except EmailNotValidError as exc:
+        print(f"Email error {exc}")
+        return None
+
+    contact = {
+        "FullName": full_name,
+        "PhoneNumber": str(phone_number),
+        "EmailAddress": normalized_email,
+        "City": city
+    }
+
+    add_contact([contact])
+
+
+    
     
 
 

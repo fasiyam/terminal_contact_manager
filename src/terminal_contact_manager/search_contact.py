@@ -30,7 +30,7 @@ def search_contact():
             row for row in reader
             if search_text in (row.get(search_column) or "").strip().lower()
         ]
-
+        
         return matches
 
 
